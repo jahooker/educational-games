@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terms &amp; totals | Sequence studio</title>
+<style>
+:root{--paper:#f8f6ef;--white:#fffdf8;--ink:#162f31;--muted:#495f5d;--teal:#176e69;--light:#bad5cb;--gold:#d78c35;--line:#b9c5bb}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:linear-gradient(125deg,#f5eee1,transparent 45%),var(--paper);font:1rem/1.5 "IBM Plex Sans","Avenir Next",Verdana,sans-serif}main,header{max-width:1100px;margin:auto;padding:0 clamp(16px,4vw,52px)}header{padding-top:24px}header p,.eyebrow{font-weight:bold;letter-spacing:.15em;text-transform:uppercase;font-size:.74rem;color:var(--teal)}header p{border-bottom:1px solid var(--line);padding-bottom:12px}h1,h2{font:normal clamp(2rem,5vw,4.2rem)/1.05 Georgia,serif;letter-spacing:-.035em;margin:.32em 0}h2{font-size:1.75rem}nav{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0}button,input{font:inherit}button{cursor:pointer;border:1px solid var(--line);color:var(--ink);background:var(--white);padding:.6em .95em;border-radius:4px}button[aria-pressed=true],button[type=submit]{color:white;background:var(--ink);border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(245px,1fr);border:1px solid var(--line);background:var(--white)}figure{margin:0;padding:24px;background-color:#edf2eb;background-image:radial-gradient(#b9c8be 0.8px,transparent 1px);background-size:15px 15px}svg{width:100%;height:auto;display:block}figcaption{background:#edf2eb;color:var(--muted);padding:4px 8px;font-size:.88rem}aside{padding:clamp(16px,3vw,30px)}.step{display:flex;align-items:center;gap:12px;margin:1rem 0}.step button{width:44px;padding:.45em}.step input{width:0;flex:1;accent-color:var(--teal)}label{display:block;font-weight:600;font-size:.94rem;margin:14px 0 4px}input[type=text]{width:100%;padding:.55rem;border:1px solid #82958e;border-radius:4px;background:white;color:var(--ink)}.actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:16px}#feedback{min-height:2.8em;margin-bottom:0}details{margin:18px 0 32px;padding:12px 0;border-block:1px solid var(--line)}summary{cursor:pointer;font-weight:bold;color:var(--teal)}#method{max-width:70ch}.intro{max-width:66ch}button:hover:not(:disabled){border-color:var(--teal)}@media(max-width:720px){.layout{grid-template-columns:1fr}figure{padding:12px}svg{max-height:320px}header{padding-top:12px}nav{margin:12px 0}}
+</style>
+<header><p>Mathematics &nbsp; / &nbsp; Sequence studio</p><h1>Terms &amp; totals</h1><div class="intro">One step in a pattern gives a term. Add the steps so far and you have a partial sum.</div></header>
+<main><nav aria-label="Experiments"><button id="layers" aria-pressed="true">01 &nbsp; Tile layers</button><button id="halves" aria-pressed="false">02 &nbsp; Halving pours</button></nav>
+<section class="layout"><figure><div class="eyebrow" id="plate"></div><svg viewBox="0 0 500 325" role="img" aria-labelledby="drawing-title drawing-desc" id="drawing"></svg><figcaption id="caption"></figcaption></figure>
+<aside><div class="eyebrow">Calculate &amp; check</div><h2 id="heading"></h2><label for="step" id="step-label"></label><div class="step"><button id="less" aria-label="Previous step">−</button><input id="step" type="range" min="1" max="10" value="3"><button id="more" aria-label="Next step">+</button></div>
+<form id="form"><label for="term" id="term-label"></label><input id="term" type="text" inputmode="decimal" autocomplete="off"><label for="total" id="total-label"></label><input id="total" type="text" inputmode="decimal" autocomplete="off"><div class="actions"><button type="submit">Check answers</button><button type="button" id="reveal">Show values</button></div></form><p id="feedback" role="status"></p></aside></section>
+<details id="notes"><summary>How the pattern works</summary><p id="method"></p></details>
+<noscript>This activity needs JavaScript enabled.</noscript></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), ns='http://www.w3.org/2000/svg';
+let layer=true;const remembered={layers:3,halves:3};
+function svg(tag,attrs,content){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(content!==undefined)el.textContent=content;$('drawing').append(el);return el}
+function values(n){return layer?[2*n-1,n*n]:[64/2**(n-1),128*(1-2**(-n))]}
+function render(){
+ const n=Number($('step').value),max=layer?10:8;remembered[layer?'layers':'halves']=n;
+ $('less').disabled=n===1;$('more').disabled=n===max;$('step-label').textContent=(layer?'Layers: ':'Pours: ')+n;
+ $('drawing').replaceChildren();svg('title',{id:'drawing-title'},layer?'Triangular tile stack':'Volumes delivered in successive pours');
+ svg('desc',{id:'drawing-desc'},layer?'A stack of '+n+' layers. Each layer adds one upright tile and one inverted tile to the count in the previous layer. The newest layer has a bold outline.':n+' successive pours. The first is 64 mL; each following bar is half the preceding height.');
+ if(layer){
+ const s=Math.min(88,282/(n*Math.sqrt(3)/2)),h=s*Math.sqrt(3)/2,top=(325-n*h)/2;
+ for(let r=1;r<=n;r++){const y=top+(r-1)*h,l=250-r*s/2;for(let c=0;c<r;c++){
+ const x=l+c*s,attrs={stroke:r===n?'#173f3c':'#81958a','stroke-width':r===n?2.4:1};
+ svg('polygon',{...attrs,points:[[x,y+h],[x+s/2,y],[x+s,y+h]].join(' '),fill:r===n?'#df9e55':'#95c1b4'});
+ if(c<r-1)svg('polygon',{...attrs,points:[[x+s/2,y],[x+1.5*s,y],[x+s,y+h]].join(' '),fill:r===n?'#fae6ca':'#e5eee5'});
+ }}}
+ else{
+ const y0=250,base=55,dx=48;
+ svg('path',{d:'M45 44V250H455',fill:'none',stroke:'#6a817a'});
+ for(const [amount,y] of [[0,250],[32,154],[64,58]]){svg('text',{x:38,y:y+4,'text-anchor':'end',fill:'#405852','font-size':15},amount);if(amount)svg('path',{d:'M45 '+y+'H454',stroke:'#a7bbb1','stroke-dasharray':'3 5'})}
+ svg('text',{x:18,y:30,fill:'#405852'},'mL');
+ for(let i=0;i<n;i++){const height=192/2**i;svg('rect',{x:base+i*dx,y:y0-height,width:32,height,fill:i===n-1?'#bb7025':'#318178',stroke:'#33564e','stroke-width':1});svg('text',{x:base+i*dx+16,y:275,'text-anchor':'middle',fill:'#264640'},i+1)}
+ svg('text',{x:248,y:307,'text-anchor':'middle',fill:'#405852'},'Pour number');
+ }
+ $('feedback').textContent='';$('term').value='';$('total').value='';
+}
+function mode(isLayer){
+ layer=isLayer;$('layers').setAttribute('aria-pressed',String(layer));$('halves').setAttribute('aria-pressed',String(!layer));
+ $('step').max=layer?10:8;$('step').value=remembered[layer?'layers':'halves'];
+ $('plate').textContent=layer?'Figure 01 / Triangular tiles':'Figure 02 / Delivered volume';
+ $('heading').textContent=layer?'One layer or the stack?':'One pour or the total?';
+ $('caption').textContent=layer?'The outlined bottom layer is the latest term. Both orientations count as tiles.':'The first pour is 64 mL. Each new pour delivers half as much. The last bar marks the latest pour.';
+ $('term-label').textContent=layer?'Tiles in the bottom layer':'Volume in the latest pour (mL)';
+ $('total-label').textContent=layer?'Tiles in the whole stack':'Total volume poured (mL)';
+ $('method').textContent=layer?'Number the layers from 1 at the top. Layer n has n upright tiles and n − 1 inverted tiles, so it adds 2n − 1 tiles. The sum of the first n odd numbers is n²: there are n terms and their mean is (1 + (2n − 1))/2 = n.':'At pour n there have been n − 1 halvings, so the term is 64 × (½)ⁿ⁻¹. The sum of the first n pours is 64(1 − (½)ⁿ)/(1 − ½) = 128(1 − (½)ⁿ) mL. The individual pours shrink, while their total approaches 128 mL.';
+ $('notes').open=false;render();
+}
+$('layers').onclick=()=>mode(true);$('halves').onclick=()=>mode(false);
+$('more').onclick=()=>{$('step').stepUp();render()};$('less').onclick=()=>{$('step').stepDown();render()};$('step').oninput=render;
+function number(raw){const parts=raw.trim().split('/');if(parts.length>2||parts.some(s=>!/^\d+(?:\.\d+)?$/.test(s.trim())))return NaN;return Number(parts[0])/(parts.length===2?Number(parts[1]):1)}
+$('form').onsubmit=e=>{e.preventDefault();const got=[$('term').value,$('total').value].map(number);
+ if(!got.every(Number.isFinite)){$('feedback').textContent='Enter both quantities as numbers or fractions, for example 3/2.';return}
+ const expected=values(+$('step').value),ok=got.map((x,i)=>Math.abs(x-expected[i])<1e-8);
+ $('feedback').textContent=ok.every(Boolean)?'Both correct. Try the next step.':(ok[0]?'The term is correct. ':ok[1]?'The total is correct. ':'')+(ok[0]?'For the total, add every term up to this step.':layer?'For the term, count both tile orientations in the bottom layer.':'For the term, halve once between successive pours.');
+};
+$('reveal').onclick=()=>{const [a,b]=values(+$('step').value),unit=layer?' tiles':' mL';$('feedback').textContent='Latest term: '+a+unit+'. Total so far: '+b+unit+'.'};
+mode(location.hash!=='#pours');
+</script></html>
