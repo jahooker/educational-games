@@ -381,8 +381,8 @@
             <p class="stat-value" id="round">1 / 10</p>
           </div>
           <div class="stat">
-            <p class="stat-label">Best theme</p>
-            <p class="stat-value" id="theme">Ready</p>
+            <p class="stat-label">Status</p>
+            <p class="stat-value" id="status">Ready</p>
           </div>
         </div>
       </div>
@@ -449,19 +449,19 @@
       {
         formula: "NaCl",
         category: "giant ionic",
-        property: "High melting point; does not conduct as a solid, but conducts when molten.",
+        property: "High melting point; conducts when molten because ions can move, but does not conduct as a solid.",
         explanation: "Sodium chloride is a giant ionic lattice with strong electrostatic attractions between oppositely charged ions."
       },
       {
         formula: "Mg",
         category: "metallic",
-        property: "Conducts electricity because delocalised electrons can move through the lattice.",
+        property: "Conducts electricity as a solid because delocalised electrons can move between positive metal ions.",
         explanation: "Magnesium has metallic bonding: positive ions in a sea of delocalised electrons."
       },
       {
         formula: "I<sub>2</sub>",
         category: "simple molecular",
-        property: "Low melting point because only weak intermolecular forces are overcome.",
+        property: "Relatively low melting point because melting overcomes attractions between discrete molecules, not covalent bonds.",
         explanation: "Iodine exists as molecules with London dispersion forces between them, so melting does not require breaking covalent bonds."
       },
       {
@@ -473,37 +473,37 @@
       {
         formula: "Cu",
         category: "metallic",
-        property: "Malleable and electrically conductive because layers of ions can shift while electrons remain mobile.",
+        property: "Malleable and electrically conductive because layers of positive metal ions can shift while retaining their attraction to mobile delocalised electrons.",
         explanation: "Copper is a metal with non-directional metallic bonding and mobile delocalised electrons."
       },
       {
         formula: "CO<sub>2</sub>",
         category: "simple molecular",
-        property: "Low boiling point because molecules are held together only by weak intermolecular forces.",
-        explanation: "Carbon dioxide is molecular, so phase change mainly involves overcoming intermolecular forces."
+        property: "Sublimes at atmospheric pressure, overcoming attractions between discrete molecules.",
+        explanation: "At atmospheric pressure, solid carbon dioxide sublimes without forming a liquid. This overcomes intermolecular forces without breaking the covalent bonds within the molecules."
       },
       {
         formula: "Diamond",
         category: "giant covalent",
-        property: "Extremely hard because each atom is strongly bonded in a three-dimensional network.",
+        property: "Extremely hard because each carbon atom is covalently bonded to four others in a three-dimensional network.",
         explanation: "Diamond is a giant covalent lattice in which each carbon is strongly bonded to four others."
       },
       {
         formula: "KBr",
         category: "giant ionic",
-        property: "Brittle because shifting layers can bring like charges next to each other, causing repulsion.",
+        property: "Brittle because shifting layers of oppositely charged ions can bring like charges together, causing repulsion.",
         explanation: "Potassium bromide is ionic; when layers shift, repulsion between like charges can fracture the lattice."
       },
       {
         formula: "Graphite",
         category: "giant covalent",
-        property: "Conducts electricity because one electron per carbon is delocalised within the layers.",
+        property: "Conducts electricity along its layers because one electron per carbon is delocalised.",
         explanation: "Graphite is giant covalent, but unlike diamond it contains mobile electrons in each layer."
       },
       {
         formula: "NH<sub>3</sub>",
         category: "simple molecular",
-        property: "Has a relatively low boiling point compared with giant structures, even though intermolecular forces are present.",
+        property: "Has a relatively low boiling point compared with giant ionic or covalent substances, despite hydrogen bonding between its molecules.",
         explanation: "Ammonia is molecular; even with hydrogen bonding, it is still far lower boiling than giant ionic or giant covalent substances."
       }
     ];
@@ -515,23 +515,10 @@
       "metallic"
     ];
 
-    const allProperties = [
-      "High melting point; does not conduct as a solid, but conducts when molten.",
-      "Conducts electricity because delocalised electrons can move through the lattice.",
-      "Low melting point because only weak intermolecular forces are overcome.",
-      "Very high melting point because many strong covalent bonds extend throughout the structure.",
-      "Malleable and electrically conductive because layers of ions can shift while electrons remain mobile.",
-      "Low boiling point because molecules are held together only by weak intermolecular forces.",
-      "Extremely hard because each atom is strongly bonded in a three-dimensional network.",
-      "Brittle because shifting layers can bring like charges next to each other, causing repulsion.",
-      "Conducts electricity because one electron per carbon is delocalised within the layers.",
-      "Has a relatively low boiling point compared with giant structures, even though intermolecular forces are present."
-    ];
-
     const scoreEl = document.getElementById("score");
     const streakEl = document.getElementById("streak");
     const roundEl = document.getElementById("round");
-    const themeEl = document.getElementById("theme");
+    const statusEl = document.getElementById("status");
     const roundLabelEl = document.getElementById("roundLabel");
     const compoundLabelEl = document.getElementById("compoundLabel");
     const categoryButtonsEl = document.getElementById("categoryButtons");
@@ -556,6 +543,19 @@
         [copy[i], copy[j]] = [copy[j], copy[i]];
       }
       return copy;
+    }
+
+    function propertyChoicesFor(round) {
+      // Statements include the bonding mechanism, so only use properties
+      // from other structure categories. Choose one from each to avoid
+      // overlapping valid answers and keep all four categories represented.
+      const distractors = allCategories
+        .filter((category) => category !== round.category)
+        .map((category) => {
+          const candidates = rounds.filter((item) => item.category === category);
+          return candidates[Math.floor(Math.random() * candidates.length)].property;
+        });
+      return shuffled([round.property, ...distractors]);
     }
 
     function makeOptionButton(label, detail, onClick) {
@@ -593,7 +593,7 @@
       roundLabelEl.textContent = `Round ${currentRound + 1}`;
       roundEl.textContent = `${currentRound + 1} / ${rounds.length}`;
       compoundLabelEl.innerHTML = round.formula;
-      themeEl.textContent = round.category;
+      statusEl.textContent = "Choosing";
       feedbackEl.className = "feedback";
       feedbackEl.textContent = "Select one structure category and one property statement, then press Check answer.";
       nextButtonEl.disabled = true;
@@ -614,10 +614,7 @@
         categoryButtonsEl.appendChild(button);
       });
 
-      const propertyChoices = shuffled([
-        round.property,
-        ...shuffled(allProperties.filter((item) => item !== round.property)).slice(0, 3)
-      ]);
+      const propertyChoices = propertyChoicesFor(round);
 
       propertyChoices.forEach((property) => {
         const button = makeOptionButton(property, "", () => {
@@ -643,6 +640,7 @@
       }
 
       answered = true;
+      statusEl.textContent = "Checked";
       const round = rounds[currentRound];
       const categoryCorrect = selectedCategory === round.category;
       const propertyCorrect = selectedProperty === round.property;
@@ -701,6 +699,7 @@
     }
 
     function showSummary() {
+      statusEl.textContent = "Complete";
       summaryEl.classList.add("visible");
       const maxScore = rounds.length * 3;
       let note = "Strong foundation. Push the student to explain each answer in terms of particles and forces.";
